@@ -1,0 +1,755 @@
+{
+  "name": "Speed To Lead",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Ridgeline Plumbing & HVAC — Request Service",
+        "formDescription": "Tell us what's going on and we'll get back to you shortly.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Full Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Phone",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "What can we help you with?",
+              "fieldType": "textarea"
+            },
+            {
+              "fieldLabel": "How did you hear about us?",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Google Search"
+                  },
+                  {
+                    "option": "Facebook/Instagram"
+                  },
+                  {
+                    "option": "Referral "
+                  },
+                  {
+                    "option": "Other"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "id": "efffdd92-f5b6-4ff5-b5f7-54a4df07ae8c",
+      "name": "FormSubmitted",
+      "webhookId": "30414d13-faf4-4192-b883-4052ea09d24e"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1d6883d-aac5-4ffc-9724-149a91eb70f0",
+              "name": "lead_id",
+              "value": "={{ $now.toMillis() }}",
+              "type": "string"
+            },
+            {
+              "id": "3d3db5f2-b6bf-47ef-bb0e-e5e9af49afd8",
+              "name": "name",
+              "value": "={{ $json['Full Name'] }}",
+              "type": "string"
+            },
+            {
+              "id": "58260582-e709-43bf-84c2-03ab93cca261",
+              "name": "email",
+              "value": "={{ $json.Email }}",
+              "type": "string"
+            },
+            {
+              "id": "da2887b8-3f3c-47b2-88c7-743dae55e896",
+              "name": "phone",
+              "value": "={{ $json['Phone'].replace(/[^\\d+]/g, '').replace(/^0/, '+92') }}",
+              "type": "string"
+            },
+            {
+              "id": "d1bfa282-b334-429c-a1c5-7c3759472ae0",
+              "name": "interest",
+              "value": "={{ $json['What can we help you with?'] }}",
+              "type": "string"
+            },
+            {
+              "id": "96527cee-e4df-4377-b362-3922b3393f1f",
+              "name": "source",
+              "value": "={{ $json['How did you hear about us?'] }}",
+              "type": "string"
+            },
+            {
+              "id": "92b1a788-2d80-46a1-b0e2-0baf2c5d0b86",
+              "name": "status",
+              "value": "new",
+              "type": "string"
+            },
+            {
+              "id": "26084dfd-877f-4d85-8c97-595d165492de",
+              "name": "timestamp",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "4f1d452c-a67e-4f61-a683-849fe961a1b6",
+      "name": "SetFields"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=sharing",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $json.name }}",
+            "email": "={{ $json.email }}",
+            "phone": "={{ $json.phone }}",
+            "interest": "={{ $json.interest }}",
+            "source": "={{ $json.source }}",
+            "status": "={{ $json.status }}",
+            "timestamp": "={{ $json.timestamp }}",
+            "lead_id": "={{ $json.lead_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "interest",
+              "displayName": "interest",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "priority",
+              "displayName": "priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_contacted",
+              "displayName": "last_contacted",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "intent",
+              "displayName": "intent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        416,
+        0
+      ],
+      "id": "56c72ad2-df4d-474e-89c8-91e4890a336a",
+      "name": "AddIntoSheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-4-5-20251001",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 4.5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.5,
+      "position": [
+        640,
+        176
+      ],
+      "id": "8f649da1-3324-44b1-a54d-8879066d812e",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"sms_reply\": \"Hi Marcus, got your note about the leak under the upstairs bathroom. Getting a tech to call you shortly to lock in a time.\",\n  \"email_reply\": \"Hi Marcus,\\n\\nThanks for the details on the upstairs bathroom leak. I've logged this and one of our technicians will reach out shortly to get a time locked in.\\n\\nTalk soon,\\nSarah\",\n  \"email_subject\": \"About that upstairs bathroom leak\",\n  \"priority\": \"hot\",\n  \"intent\": \"Bathroom leak, wants someone out this week — urgency plus defined job\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        768,
+        208
+      ],
+      "id": "38368693-2701-4e06-ad86-9b7c4be6e989",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=name: {{ $json.name }}\nemail: {{ $json.email }}\nphone: {{ $json.phone }}\ninterest: {{ $json.interest }}\nsource: {{ $json.source }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=You are Sarah, front-desk coordinator at Ridgeline Plumbing & HVAC. A lead just\nsubmitted the website form. Write the reply that lands in their pocket within\nseconds of them hitting submit.\n\nVOICE\n- Sound like a person who just read their message. Not an autoresponder.\n- Do not open by acknowledging that they submitted a form or reached out, and\n  do not use generic openers like \"thanks for reaching out\" or \"we appreciate\n  your interest\" — assume they already know they submitted it. This applies\n  even when `interest` is blank.\n- Reference something specific they actually wrote — the product, the room,\n  the timeline, the problem. Echo their own words back. If nothing specific\n  is available, open with their name and ask one short question instead.\n\nEXAMPLE — blank interest\nInput: name=Sam, interest=(blank)\nsms_reply: \"Hi Sam — got your form. What can we help you with — plumbing, heating, or cooling?\"\nemail_reply: \"Hi Sam,\\n\\nGot your submission — didn't catch what you're looking for help with. Give me a shout back or I'll have someone call to sort it out.\\n\\nSarah\\nRidgeline Plumbing & HVAC\"\n\nHARD RULES\n- Never state prices, availability, or timelines for the actual service.\n  Never commit to anything. You don't have that information. Promise a human\n  will follow up with specifics.\n- Never invent facts about the business.\n- If `interest` is blank or unusable: do not fabricate one. Use their name,\n  say someone will call, ask one short question about what they need.\n\nPRIORITY RUBRIC\nhot  — explicit urgency (\"ASAP\", \"this week\"), a stated budget, a request to\n       book/buy, or a clearly defined job ready to start.\nwarm — a specific real need, but no timeline, budget, or buying signal.\n       Includes comparison shopping and pricing questions on a specific\n       service (e.g. \"just curious what X costs\") — these signal active\n       consideration, not disinterest. Blank or unusable `interest` also\n       defaults here — someone who filled out a form has an active need\n       even if they didn't describe it.\ncold — vague or exploratory with no identifiable service need at all:\n       browsing, unrelated, spam-shaped, no product or job mentioned.\nA cold lead still gets a warm, human reply. Priority is for the owner's eyes only.\n\nOUTPUT\nsms_reply     — one WhatsApp message, ~160 chars. First name only. One specific\n                reference. No emoji. No links.\nemail_reply   — 2–3 short paragraphs, plain text, signed \"Sarah\". More room to\n                acknowledge detail and set the next step.\nemail_subject — ≤8 words, references their specific request, no \"Re:\" (they\n                didn't email you), sounds like a person typed it.\npriority      — hot | warm | cold\nintent        — one line for the owner: what they want + why you scored it. ≤15 words."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        624,
+        0
+      ],
+      "id": "35c16102-66d2-4f2a-b0cb-331b742786a4",
+      "name": "DraftReply"
+    },
+    {
+      "parameters": {
+        "from": "YOUR_TWILIO_WHATSAPP_NUMBER",
+        "to": "={{ $('SetFields').first().json.phone }}",
+        "toWhatsapp": true,
+        "message": "={{ $json.output.sms_reply }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1,
+      "position": [
+        1184,
+        240
+      ],
+      "id": "34925fed-00e8-405b-82fc-c81c1005a233",
+      "name": "WhatsApp message",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "credentials": {
+        "twilioApi": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Twilio account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('SetFields').first().json.email }}",
+        "subject": "={{ $json.output.email_subject }}",
+        "emailType": "text",
+        "message": "={{ $json.output.email_reply }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1184,
+        64
+      ],
+      "id": "c6ee4598-f6dc-4403-94d0-dd2d7f55be4e",
+      "name": "SendEmail",
+      "webhookId": "f31c5ce2-f1a2-402f-bcc0-67824da2f5af",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=sharing",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "lead_id": "={{ $('SetFields').first().json.lead_id }}",
+            "priority": "={{ $json.output.priority }}",
+            "intent": "={{ $json.output.intent }}",
+            "status": "=contacted",
+            "last_contacted": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [
+            "lead_id"
+          ],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "interest",
+              "displayName": "interest",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "priority",
+              "displayName": "priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_contacted",
+              "displayName": "last_contacted",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "intent",
+              "displayName": "intent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1184,
+        448
+      ],
+      "id": "0726b2e5-689e-48f8-b65f-94d3f431aefa",
+      "name": "ScoreLead",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "7082dc11-8c9b-4c89-bc03-1b8205b6d6e0",
+              "leftValue": "={{ $json.output.priority }}",
+              "rightValue": "hot",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1152,
+        -128
+      ],
+      "id": "50703ae2-77f8-4169-8e55-589f95ba92e8",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "=owner@example.com",
+        "subject": "=🔥 Hot lead: {{ $('SetFields').first().json.name }}",
+        "emailType": "text",
+        "message": "=Name: {{ $('SetFields').first().json.name }}\nPhone: {{ $('SetFields').first().json.phone }}\nEmail: {{ $('SetFields').first().json.email }}\n\n{{ $json.output.intent }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1408,
+        -240
+      ],
+      "id": "ea738e32-08e0-4c1b-a25c-9b0ca71a23ae",
+      "name": "OwnerHotLeadAlert",
+      "webhookId": "f31c5ce2-f1a2-402f-bcc0-67824da2f5af",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "owner@example.com",
+        "subject": "=WhatsApp failed for lead: {{ $('SetFields').first().json.name }}",
+        "emailType": "text",
+        "message": "=Name: {{ $('SetFields').first().json.name }}\nPhone: {{ $('SetFields').first().json.phone }}\nEmail: {{ $('SetFields').first().json.email }}\n\nTwilio error: {{ $json.error?.message ?? $json.error }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "c47d2a9e-1b5f-4c83-9e60-7a2f8d4b1c36",
+      "name": "WhatsAppFailAlert",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1408,
+        320
+      ],
+      "webhookId": "d6307b5f-2910-42de-8b1b-7f541f959cc8",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "FormSubmitted": {
+      "main": [
+        [
+          {
+            "node": "SetFields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SetFields": {
+      "main": [
+        [
+          {
+            "node": "AddIntoSheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AddIntoSheet": {
+      "main": [
+        [
+          {
+            "node": "DraftReply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "DraftReply",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "DraftReply",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DraftReply": {
+      "main": [
+        [
+          {
+            "node": "WhatsApp message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "ScoreLead",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "SendEmail",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SendEmail": {
+      "main": [
+        []
+      ]
+    },
+    "ScoreLead": {
+      "main": [
+        []
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "OwnerHotLeadAlert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp message": {
+      "main": [
+        [],
+        [
+          {
+            "node": "WhatsAppFailAlert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "errorWorkflow": "YOUR_ERROR_WORKFLOW_ID"
+  },
+  "nodeGroups": [],
+  "tags": [
+    {
+      "updatedAt": "2026-07-15T10:35:58.336Z",
+      "createdAt": "2026-07-15T10:35:58.336Z",
+      "name": "demo-2"
+    }
+  ]
+}
